@@ -300,13 +300,7 @@ function homeScreen(dim){
        </div>`
     : `<div class="sec">Start here</div>
        <div class="secsub">Fits your weeknights · you picked basketball</div>
-       ${heroCard(false)}
-       <div class="sec small"><span class="live"></span>Happening now</div>
-       <div class="mini">
-         <div class="thumb"><img src="assets/events/tennis.jpg" alt=""></div>
-         <div><span class="pill red" style="height:28px;font-size:13px">Live · 10 min in</span>
-           <b style="margin-top:8px">Tennis doubles</b><div class="muted">Join now</div></div>
-       </div>`;
+       ${heroCard(false)}`;
   return `<div class="screen home ${dim?'dim':''}">${top}${body}</div>${tabbar()}`;
 }
 
