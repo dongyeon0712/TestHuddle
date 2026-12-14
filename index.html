@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Huddle · Guest flow</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:#15171B;color:#E8EAEE;font:16px/1.4 Inter,-apple-system,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:100vh;padding:24px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+img{display:block}
+
+/* device */
+.device{position:relative;width:390px;height:844px;border-radius:52px;overflow:hidden;background:#1F222B;box-shadow:0 0 0 10px #0d0e10,0 0 0 12px #2b2d33,0 40px 80px rgba(0,0,0,.35);flex:none;color:#fff}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:126px;height:37px;border-radius:19px;background:#000;z-index:60;pointer-events:none}
+.status{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:8px 40px 0 48px;font-weight:600;font-size:16px;z-index:50;pointer-events:none}
+.hint{font-size:13px;color:#8b919e}
+.hint button{color:#A3F2A8;font-weight:600;margin-left:8px;text-decoration:underline;text-underline-offset:3px}
+
+/* screens */
+.screen{position:absolute;inset:0;padding:60px 24px 34px;display:flex;flex-direction:column;overflow:hidden;background:#1F222B}
+.screen>*{flex-shrink:0}
+.name-in{margin-top:28px;width:100%;height:60px;border-radius:20px;border:0;padding:0 20px;font:600 22px Inter,system-ui,sans-serif;background:#fff;color:#0E1116;outline:none}
+.name-in::placeholder{color:#9AA1AE}
+.btn-mint:disabled{opacity:.35;cursor:default}
+.statn{font:700 30px/1 Inter,system-ui,sans-serif;text-align:center;color:#0E1116}
+.statl{color:#5b616e;font-size:15px;margin-top:6px;text-align:center}
+.msg-btn{height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #d6d9df;background:#fff;color:#0E1116;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px;flex:none}
+.thread{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:20px 0;scrollbar-width:none}
+.thread::-webkit-scrollbar{display:none}
+.bub{align-self:flex-start;max-width:78%;background:#fff;color:#0E1116;padding:12px 16px;border-radius:20px 20px 20px 6px;font-size:16px;line-height:1.35}
+.bub.me{align-self:flex-end;background:#A3F2A8;border-radius:20px 20px 6px 20px}
+.sysmsg{align-self:center;color:#9AA1AE;font-size:14px;margin-top:20px}
+.composer{display:flex;gap:10px;align-items:center;padding-top:10px}
+.chat-in{flex:1;height:54px;border-radius:27px;border:0;padding:0 20px;background:#2B2E38;color:#fff;font:16px Inter,system-ui,sans-serif;outline:none;min-width:0}
+.chat-in::placeholder{color:#8b919e}
+.send{width:54px;height:54px;border-radius:50%;background:#A3F2A8;color:#0E1116;display:grid;place-items:center;flex:none}
+.home{padding-bottom:130px;overflow-y:auto;scrollbar-width:none;justify-content:flex-start}
+.home::-webkit-scrollbar{display:none}
+.home>*{flex-shrink:0}
+.home.dim{filter:blur(4px) brightness(.55);transform:scale(1.01)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-top:4px}
+h1.greet{font:700 30px/1.1 Inter,system-ui,sans-serif;letter-spacing:-.5px}
+.round{width:52px;height:52px;border-radius:50%;background:#fff;color:#0E1116;display:grid;place-items:center;position:relative;flex:none}
+.round .dot{position:absolute;top:13px;right:14px;width:9px;height:9px;border-radius:50%;background:#F0553A;border:2px solid #fff}
+.loc{margin-top:14px;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 18px 0 16px;border-radius:26px;background:#fff;color:#0E1116;font-size:15px}
+.loc b{font-weight:700}
+.loc .muted{color:#5b616e}
+.chips{display:flex;gap:10px;margin:18px -24px 0 0;padding-right:24px;overflow:hidden;white-space:nowrap}
+.chip{height:52px;padding:0 20px 0 16px;border-radius:26px;background:#fff;color:#0E1116;display:inline-flex;align-items:center;gap:8px;font-size:16px;flex:none}
+.chip.on{background:#A3F2A8}
+.sec{margin-top:28px;font:700 22px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.3px}
+.secsub{margin-top:6px;color:#9AA1AE;font-size:15px}
+.sec.small{font-size:20px;margin-top:22px}
+.live{display:inline-block;width:9px;height:9px;border-radius:50%;background:#F0553A;margin-right:10px;vertical-align:middle}
+
+/* cards */
+.card{background:#fff;color:#0E1116;border-radius:24px;overflow:hidden;margin-top:18px;flex:none}
+.cov{position:relative;height:230px;background:#ddd}
+.cov img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.cov::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(255,255,255,1) 100%)}
+.cov .pill{position:absolute;top:18px;right:18px;z-index:2}
+.pill{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 13px;border-radius:15px;font-size:14px;font-weight:500;background:rgba(0,0,0,.55);color:#fff;white-space:nowrap}
+.pill.red{background:#FBE3DC;color:#B2321B}
+.pill.red::before{content:"";width:6px;height:6px;border-radius:50%;background:#E0492C}
+.pill.gr{background:#E6F5E8;color:#1F6B3A}
+.pill.blue{background:#3F6FE6;color:#fff}
+.body{padding:0 20px 20px;margin-top:-30px;position:relative;z-index:1}
+.body h2{font:700 28px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.5px}
+.meta{margin-top:8px;color:#5b616e;font-size:15px}
+.body hr{border:0;border-top:1px solid #eceef1;margin:18px 0}
+.host{display:flex;align-items:center;gap:14px}
+.host .muted{color:#5b616e;font-size:15px;margin-top:2px}
+.avs{display:flex;flex:none}
+.av{width:38px;height:38px;border-radius:50%;border:2px solid #fff;margin-left:-8px;display:grid;place-items:center;background:#E5E7EB;color:#4B5160;font-weight:600;font-size:13px;flex:none;overflow:hidden}
+.avs .av:first-child{margin-left:0}
+.av.mc{background:#F3D27A;color:#4a3a06}
+.av.big{width:48px;height:48px;border:2px solid #1F222B;margin:0;font-size:16px}
+.av.dk{background:#2B2F39;color:#c8ccd4}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;background:#E6F5E8;color:#1F6B3A;font-size:14px;font-weight:500}
+.tag.plain{background:#E6F5E8;color:#1F6B3A}
+.mini{display:flex;gap:12px;align-items:center;margin-top:14px;background:#fff;color:#0E1116;border-radius:24px;padding:12px;min-height:0}
+.mini .thumb{width:80px;height:80px;border-radius:18px;overflow:hidden;flex:none}
+.mini .thumb img{width:100%;height:100%;object-fit:cover}
+.mini b{font-size:18px;font-weight:700;display:block}
+.mini .muted{color:#5b616e;font-size:14px;margin-top:2px}
+
+/* buttons */
+.btn-dark{height:52px;padding:0 26px;border-radius:26px;background:#1E222B;color:#fff;font-weight:600;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none}
+.btn-dark.wide{width:100%;height:56px;font-size:17px;margin-top:20px}
+.btn-mint{height:56px;width:100%;margin-top:20px;border-radius:28px;background:#A3F2A8;color:#0E1116;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;flex:none}
+.btn-link{width:100%;padding:16px;text-align:center;color:#5b616e;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.push{margin-top:auto}
+
+/* tab bar */
+.tabs{position:absolute;left:14px;right:16px;bottom:30px;display:flex;align-items:center;gap:12px;z-index:20}
+.tabbar{flex:1;height:64px;border-radius:32px;background:rgba(43,46,56,.94);display:flex;align-items:center;justify-content:space-between;padding:0 8px;backdrop-filter:blur(10px)}
+.tab{width:68px;height:52px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#D0D4DC;font-size:12px}
+.tab.on{background:#383D49;color:#A3F2A8}
+.tab .me{width:24px;height:24px;border-radius:50%;background:#4B5160;display:grid;place-items:center;color:#fff}
+.fab{width:64px;height:64px;border-radius:50%;background:#2B2E38;color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+
+/* sheets */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;color:#0E1116;border-radius:34px 34px 0 0;padding:14px 24px 34px;z-index:40;animation:up .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.grab{width:36px;height:5px;border-radius:3px;background:#d4d7dd;margin:0 auto 22px}
+.sheet h2{font:700 28px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.5px}
+.lead{margin-top:8px;color:#5b616e;font-size:16px;line-height:1.45}
+.rules{margin:22px 0 20px;background:#F2F3F5;border-radius:22px;padding:4px 18px}
+.rule{display:flex;gap:16px;align-items:center;padding:16px 0}
+.rule+.rule{border-top:0}
+.rule svg{color:#2a2f3a;flex:none}
+.rule b{display:block;font-size:17px;font-weight:600}
+.rule span{display:block;color:#5b616e;font-size:15px;margin-top:2px}
+.opt{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:14px;border-radius:22px;border:1.5px solid #e4e6ea;margin-top:12px;background:#fff}
+.opt.sel{border:2px solid #A3F2A8;box-shadow:0 0 0 0 transparent}
+.opt .ico{width:68px;height:68px;border-radius:18px;background:#F2F3F5;display:grid;place-items:center;flex:none}
+.opt .txt{flex:1;min-width:0}
+.opt .txt b{font-size:17px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.opt .txt span.s{display:block;color:#5b616e;font-size:15px;margin-top:2px}
+.badge{font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px;background:#E6F5E8;color:#1F6B3A}
+.radio{width:26px;height:26px;border-radius:50%;border:2px solid #c9ced6;flex:none}
+.opt.sel .radio{border:8px solid #0E1116}
+.sheet .opts{margin-top:4px}
+
+.okring{width:96px;height:96px;border-radius:50%;background:#E6F5E8;display:grid;place-items:center;margin:4px auto 0;color:#2E7D4F}
+.center{text-align:center}
+.center h2{margin-top:20px;text-align:center}
+.center .lead{text-align:center;padding:0 6px}
+.infocard{margin-top:22px;border:1.5px solid #eceef1;border-radius:20px;padding:16px 18px}
+.infocard b{font-size:17px;font-weight:600;display:block}
+.infocard span{color:#5b616e;font-size:15px}
+.pairline{display:flex;gap:12px;align-items:center;margin-top:18px;color:#2a2f3a;font-size:16px}
+.cal{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:14px;color:#5b616e;font-weight:600;font-size:16px;width:100%;padding:12px}
+
+/* check-in + connect (dark) */
+.row-top{display:flex;justify-content:space-between;align-items:center}
+.row-top .round{width:52px;height:52px}
+.pill.dk{background:#FBE3DC;color:#B2321B}
+.pill.dk::before{content:"";width:6px;height:6px;border-radius:50%;background:#E0492C}
+.check-hero{display:flex;flex-direction:column;align-items:center;margin-top:18px}
+.check-ring{width:124px;height:124px;border-radius:50%;background:#2F3A36;display:grid;place-items:center}
+.check-ring .inner{width:98px;height:98px;border-radius:50%;background:#A3F2A8;color:#1d1f24;display:grid;place-items:center}
+.check-hero h1{margin-top:22px;font:700 34px/1.1 Inter,system-ui,sans-serif;letter-spacing:-.6px;text-align:center}
+.check-hero p{margin-top:10px;color:#A7ADB9;font-size:17px;text-align:center}
+.team{margin-top:28px;background:#fff;color:#0E1116;border-radius:24px;overflow:hidden}
+.team .thead{background:#3F6FE6;color:#fff;text-align:center;padding:20px 16px 18px}
+.team .thead b{font:700 24px/1.2 Inter,system-ui,sans-serif;display:block}
+.team .thead span{color:#D8E3FF;font-size:15px}
+.prow{display:flex;align-items:center;gap:14px;padding:12px 18px;min-height:72px;border-top:1px solid #eef0f3}
+.prow:first-of-type{border-top:0}
+.prow .nm{flex:1;font-weight:600;font-size:17px}
+.prow .nm small{display:block;color:#5b616e;font-weight:400;font-size:14px}
+.prow .av{border:0}
+.bigh{margin-top:22px;font:700 36px/1.1 Inter,system-ui,sans-serif;letter-spacing:-.8px}
+.clist{margin-top:24px;background:#fff;color:#0E1116;border-radius:24px;overflow:hidden;padding:4px 16px}
+.crow{display:flex;align-items:center;gap:14px;min-height:82px;border-top:1px solid #eef0f3}
+.crow:first-child{border-top:0}
+.crow .nm{flex:1;min-width:0}
+.crow .nm b{display:block;font-size:18px;font-weight:600}
+.crow .nm span{color:#5b616e;font-size:15px}
+.conn{height:48px;padding:0 24px;border-radius:24px;background:#1E222B;color:#fff;font-weight:600;font-size:16px;flex:none;transition:background .15s}
+.conn.on{background:#E6F5E8;color:#1F6B3A}
+.conn.on::before{content:"✓ "}
+.spacer{flex:1}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:110px;background:#fff;color:#0E1116;padding:12px 18px;border-radius:24px;font-weight:600;font-size:15px;z-index:80;box-shadow:0 10px 30px rgba(0,0,0,.25);white-space:nowrap;animation:fade 2s forwards;pointer-events:none}
+@keyframes fade{0%,75%{opacity:1}100%{opacity:0}}
+</style>
+</head>
+<body>
+
+<div class="device" id="device">
+  <div class="island"></div>
+  <div class="status">
+    <span>9:41</span>
+    <svg width="78" height="16" viewBox="0 0 78 16" fill="#fff" aria-hidden="true">
+      <rect x="0" y="10" width="3.5" height="5" rx="1"/><rect x="5" y="7" width="3.5" height="8" rx="1"/>
+      <rect x="10" y="4" width="3.5" height="11" rx="1"/><rect x="15" y="1" width="3.5" height="14" rx="1"/>
+      <rect x="52" y="3" width="21" height="10" rx="3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/>
+      <rect x="54" y="5" width="15" height="6" rx="1.5"/>
+      <rect x="75" y="6.5" width="1.6" height="3" rx=".8" fill-opacity=".45"/>
+    </svg>
+  </div>
+  <div id="app" style="position:absolute;inset:0"></div>
+</div>
+
+<div class="hint">Tap through the flow<button id="restart">Restart</button></div>
+
+<script>
+/* ---------- icons (stroke, currentColor) ---------- */
+const P={
+bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+down:'<path d="m6 9 6 6 6-6"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',
+users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4M12 2v3"/>',
+shield:'<path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.7 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/>',
+shuffle:'<path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-6.1c-1.3 0-2.6-.7-3.3-1.8"/><path d="m18 14 4 4-4 4"/>',
+userplus:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+hand:'<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/>',
+cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+calplus:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/>',
+compass:'<circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+x:'<path d="M18 6 6 18M6 6l12 12"/>',
+chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+left:'<path d="m15 18-6-6 6-6"/>',
+up:'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>'
+};
+function ic(n,s=20,w=1.8){return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`}
+
+/* ---------- state ---------- */
+// view: 'play' (before joining) | 'soon' (joined, starting soon) | 'checkin' | 'connect'
+// sheet: null | 'ob1' | 'ob2' | 'joined'
+// view: 'name' (first screen) | 'play' | 'soon' | 'checkin' | 'connect'
+const S={view:'name',name:'',checkedIn:false,played:false,joined:false,chats:{},chatWith:null,sheet:null,mode:'shuffle',conn:{1:false,2:false,3:false,4:false}};
+const GUESTS=[1,2,3,4];
+// teammate names, keyed by slot — swap these to change the cast
+const NAMES={1:'Tiana',2:'Avishkar',3:'Jane',4:'Leo'};
+// who is "new here" on each list
+const NEW_CHECKIN={1:true,2:true,3:false,4:false};
+const NEW_CONNECT={1:'New here',2:'New here',3:'On your team',4:'On your team'};
+
+const guestAv=(n,size='')=>`<span class="av ${size}">${ic('user',size==='big'?22:16,1.8)}</span>`;
+
+/* ---------- screens ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function nameScreen(){
+  return `<div class="screen">
+    <h1 class="bigh" style="margin-top:40px">What's your first name?</h1>
+    <p class="lead" style="color:#A7ADB9;margin-top:10px;font-size:17px">We'll use it on your team card so people know who's who.</p>
+    <input class="name-in" id="nameIn" type="text" placeholder="First name" autocomplete="given-name" maxlength="24" value="${esc(S.name)}">
+    <div class="spacer"></div>
+    <button class="btn-mint" data-a="saveName" id="nameBtn" ${S.name.trim()?'':'disabled'}>Continue</button>
+  </div>`;
+}
+function tabbar(active='play'){
+  return `<nav class="tabs">
+    <div class="tabbar">
+      <button class="tab ${active==='play'?'on':''}" data-a="tabplay">${ic('compass',24)}<span>Play</span></button>
+      <button class="tab">${ic('cal',24)}<span>Games</span></button>
+      <button class="tab ${active==='crew'?'on':''}" data-a="crew">${ic('users',24)}<span>Crew</span></button>
+      <button class="tab"><span class="me">${ic('user',14,2)}</span><span>You</span></button>
+    </div>
+    <button class="fab" aria-label="Search">${ic('search',24,2)}</button>
+  </nav>`;
+}
+
+function heroCard(soon){
+  const pill = soon ? `<span class="pill red">Starts in 40 min</span>` : `<span class="pill">2 spots left</span>`;
+  const sub  = soon ? 'At court 4' : `${NAMES[1]} and ${NAMES[2]} are new too`;
+  const avs  = `<div class="avs"><span class="av mc">MC</span>${guestAv(1)}${guestAv(2)}</div>`;
+  const foot = soon
+    ? (S.played
+        ? `<button class="btn-dark wide" data-a="join">Join game</button>`
+      : S.checkedIn
+        ? `<button class="btn-dark wide" data-a="resume">Continue playing the game</button>`
+        : `<button class="btn-dark wide" data-a="imhere">${ic('hand',20,1.8)} I'm here</button>`)
+    : `<div class="foot">
+         <div class="tags"><span class="tag">${ic('check',14,2.4)} Free</span><span class="tag">${ic('check',14,2.4)} Ball provided</span></div>
+         <button class="btn-dark" data-a="join">Join game</button>
+       </div>`;
+  return `<div class="card">
+    <div class="cov"><img src="assets/events/basketball.jpg" alt="Basketball players on court">${pill}</div>
+    <div class="body">
+      <h2>Pickup Basketball</h2>
+      <div class="meta">Now playing &nbsp;·&nbsp; IMA courts · 0.4 mi</div>
+      <hr>
+      <div class="host">${avs}<div><div>Hosted by <b>Maya</b></div><div class="muted">${sub}</div></div></div>
+      ${foot}
+    </div>
+  </div>`;
+}
+
+function homeScreen(dim){
+  const soon = S.view === 'soon';
+  const top = `<div class="top">
+      <h1 class="greet">Evening, ${esc(S.name)}</h1>
+      <button class="round" aria-label="Notifications">${ic('bell',22,2)}<span class="dot"></span></button>
+    </div>
+    <div class="loc">${ic('pin',18,2)}<b>U District</b><span class="muted">· within 30 min</span>${ic('down',18,2)}</div>
+    <div class="chips">
+      <span class="chip on">All</span>
+      <span class="chip">${basketIcon()} Basketball</span>
+      <span class="chip">Climbing</span>
+      <span class="chip">Pickleball</span>
+    </div>`;
+  const body = soon
+    ? `<div class="sec">Starting soon</div>
+       ${heroCard(true)}
+       <div class="sec small">Tonight</div>
+       <div class="card" style="margin-top:14px;height:200px;position:relative">
+         <div class="cov" style="height:200px"><img src="assets/events/soccer.jpg" alt="" style="object-position:center 60%"><span class="pill">2 spots left</span></div>
+       </div>`
+    : `<div class="sec">Start here</div>
+       <div class="secsub">Fits your weeknights · you picked basketball</div>
+       ${heroCard(false)}
+       <div class="sec small"><span class="live"></span>Happening now</div>
+       <div class="mini">
+         <div class="thumb"><img src="assets/events/tennis.jpg" alt=""></div>
+         <div><span class="pill red" style="height:28px;font-size:13px">Live · 10 min in</span>
+           <b style="margin-top:8px">Tennis doubles</b><div class="muted">Join now</div></div>
+       </div>`;
+  return `<div class="screen home ${dim?'dim':''}">${top}${body}</div>${tabbar()}`;
+}
+
+// tiny helper: basketball glyph for chip
+function basketIcon(){
+  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2v20M5 5c3 3 3 11 0 14M19 5c-3 3-3 11 0 14"/></svg>`;
+}
+
+function checkinScreen(){
+  const rows = GUESTS.map(n=>`
+    <div class="prow">${guestAv(n)}
+      <div class="nm">${NAMES[n]}</div>
+      ${NEW_CHECKIN[n]?'<span class="tag">New here</span>':''}
+    </div>`).join('');
+  return `<div class="screen">
+    <div class="row-top">
+      <button class="round" data-a="home" aria-label="Close">${ic('x',22,2.2)}</button>
+      <span class="pill dk">Starts in 10 min</span>
+    </div>
+    <div class="check-hero">
+      <div class="check-ring"><div class="inner">${ic('check',44,3)}</div></div>
+      <h1>You're checked in</h1>
+      <p>Maya got a ping that you're here.</p>
+    </div>
+    <div class="team">
+      <div class="thead"><b>You're in Team Blue</b><span>Court 4</span></div>
+      ${rows}
+    </div>
+    <div class="spacer"></div>
+    <button class="btn-mint" data-a="connect">Play the game</button>
+  </div>`;
+}
+
+function connectScreen(){
+  const rows = GUESTS.map(n=>{
+    const on = S.conn[n];
+    return `<div class="crow">
+      ${guestAv(n,'big')}
+      <div class="nm"><b>${NAMES[n]}</b><span>${NEW_CONNECT[n]}</span></div>
+      <button class="conn ${on?'on':''}" data-a="conn" data-v="${n}">${on?'Connected':'Connect'}</button>
+    </div>`;
+  }).join('');
+  return `<div class="screen">
+    <div class="row-top">
+      <button class="round" data-a="home" aria-label="Close">${ic('x',22,2.2)}</button>
+      <span class="pill blue">Team Blue · Court 4</span>
+    </div>
+    <h1 class="bigh">Connect with your teammates</h1>
+    <div class="clist">${rows}</div>
+    <div class="spacer"></div>
+    <button class="btn-mint" data-a="donegame">Done playing the game</button>
+  </div>`;
+}
+
+/* ---------- crew + chat ---------- */
+const REPLIES=['Good game! Same time next week?','Haha yes, my shot was off today','See you at court 4 next time'];
+
+function crewScreen(){
+  const conns=GUESTS.filter(n=>S.conn[n]);
+  const list = conns.length
+    ? `<div class="clist" style="margin-top:14px">${conns.map(n=>`
+        <div class="crow" style="min-height:82px">
+          ${guestAv(n,'big')}
+          <div class="nm"><b>${NAMES[n]}</b><span>Connected today</span></div>
+          <button class="msg-btn" data-a="chat" data-v="${n}">${ic('chat',18,2)} Message</button>
+        </div>`).join('')}</div>`
+    : `<p style="margin-top:14px;color:#9AA1AE;font-size:15px">No connections yet. Connect with teammates after a game.</p>`;
+  return `<div class="screen home">
+    <div class="top">
+      <h1 class="greet">Crew</h1>
+      <button class="round" aria-label="Messages">${ic('chat',22,2)}<span class="dot"></span></button>
+    </div>
+    <div class="card" style="margin-top:20px;display:flex;justify-content:space-around;align-items:center;padding:20px 8px;border-radius:24px">
+      <div><div class="statn">${conns.length}</div><div class="statl">Familiar</div></div>
+      <span style="color:#c9ced6">${ic('left',16,2).replace('m15 18-6-6 6-6','m9 18 6-6-6-6')}</span>
+      <div><div class="statn">0</div><div class="statl">Regulars</div></div>
+      <span style="color:#c9ced6">${ic('left',16,2).replace('m15 18-6-6 6-6','m9 18 6-6-6-6')}</span>
+      <div><div class="statn">0</div><div class="statl">Crew</div></div>
+    </div>
+    <p style="margin-top:14px;color:#9AA1AE;font-size:15px;line-height:1.45">Play 3 games with someone and they become a regular. Add each other and you're crew.</p>
+    <div class="sec small">Your connections</div>
+    ${list}
+  </div>${tabbar('crew')}`;
+}
+
+function threadHTML(n){
+  const m=S.chats[n]||[];
+  return m.length
+    ? m.map(x=>`<div class="bub ${x.me?'me':''}">${esc(x.t)}</div>`).join('')
+    : `<div class="sysmsg">You connected today. Say hi!</div>`;
+}
+
+function chatScreen(){
+  const n=S.chatWith;
+  return `<div class="screen">
+    <div class="row-top">
+      <button class="round" data-a="crew" aria-label="Back">${ic('left',22,2.2)}</button>
+      <span class="pill blue">Team Blue · Court 4</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:18px">
+      ${guestAv(n,'big')}
+      <div><b style="font-size:20px">${NAMES[n]}</b><div style="color:#9AA1AE;font-size:14px">Connected today</div></div>
+    </div>
+    <div class="thread" id="thread">${threadHTML(n)}</div>
+    <div class="composer">
+      <input id="chatIn" class="chat-in" placeholder="Message ${esc(NAMES[n])}" autocomplete="off">
+      <button class="send" data-a="send" aria-label="Send">${ic('up',22,2.4)}</button>
+    </div>
+  </div>`;
+}
+
+function doSend(){
+  const inp=document.getElementById('chatIn');
+  const t=inp.value.trim();
+  if(!t) return;
+  const n=S.chatWith;
+  S.chats[n]=S.chats[n]||[];
+  S.chats[n].push({me:true,t});
+  inp.value='';
+  const th=document.getElementById('thread');
+  th.innerHTML=threadHTML(n); th.scrollTop=th.scrollHeight;
+  inp.focus();
+  setTimeout(()=>{
+    S.chats[n].push({me:false,t:REPLIES[S.chats[n].length % REPLIES.length]});
+    if(S.view==='chat'&&S.chatWith===n){
+      const t2=document.getElementById('thread');
+      if(t2){ t2.innerHTML=threadHTML(n); t2.scrollTop=t2.scrollHeight; }
+    }
+  },1200);
+}
+
+/* ---------- sheets ---------- */
+function sheetHTML(){
+  if(S.sheet==='ob1') return `<div class="sheet">
+    <div class="grab"></div>
+    <h2>Before your first game</h2>
+    <p class="lead">Three things that make Huddle work.</p>
+    <div class="rules">
+      <div class="rule">${ic('timer',26,1.7)}<div><b>Show up, or cancel early</b><span>So someone else gets your spot</span></div></div>
+      <div class="rule">${ic('users',26,1.7)}<div><b>Welcome new players</b><span>Everyone starts somewhere</span></div></div>
+      <div class="rule">${ic('shield',26,1.7)}<div><b>Respect hosts and the space</b><span>Venues let us play because of this</span></div></div>
+    </div>
+    <button class="btn-dark wide" data-a="promise">I promise and join</button>
+    <button class="btn-link" data-a="notnow">Not now</button>
+  </div>`;
+
+  if(S.sheet==='ob2') return `<div class="sheet">
+    <div class="grab"></div>
+    <h2>How do you want to play?</h2>
+    <p class="lead">Teams are shuffled, not picked. We pair everyone when they check in.</p>
+    <div class="opts">
+      <button class="opt ${S.mode==='shuffle'?'sel':''}" data-a="mode" data-v="shuffle">
+        <span class="ico">${ic('shuffle',26,1.8)}</span>
+        <span class="txt"><b>Shuffle me in</b><span class="s">Join a team, meet new people</span></span>
+        <span class="radio"></span>
+      </button>
+      <button class="opt ${S.mode==='friend'?'sel':''}" data-a="mode" data-v="friend">
+        <span class="ico">${ic('userplus',26,1.8)}</span>
+        <span class="txt"><b>Play with a friend</b><span class="s">Invite someone, stay together</span></span>
+        <span class="radio"></span>
+      </button>
+    </div>
+    <button class="btn-dark wide" data-a="joingame">Join game</button>
+  </div>`;
+
+  if(S.sheet==='joined') return `<div class="sheet">
+    <div class="grab"></div>
+    <div class="center">
+      <div class="okring">${ic('check',44,2.6)}</div>
+      <h2>You're in, ${esc(S.name)}</h2>
+      <p class="lead">Maya knows you're coming. She'll meet you at court 4.</p>
+    </div>
+    <div class="infocard"><b>Now playing</b><span>IMA courts, court 4</span></div>
+    <div class="pairline">${ic('shuffle',20,1.8)}<span>You'll be paired when you check in.</span></div>
+    <button class="btn-dark wide" data-a="done">Done</button>
+    <button class="cal" data-a="calendar">${ic('calplus',20,1.8)} Add to calendar</button>
+  </div>`;
+  return '';
+}
+
+/* ---------- render ---------- */
+function render(){
+  const app=document.getElementById('app');
+  if(S.view==='name'){
+    app.innerHTML=nameScreen();
+    const inp=document.getElementById('nameIn'), btn=document.getElementById('nameBtn');
+    inp.addEventListener('input',()=>{ S.name=inp.value; btn.disabled=!S.name.trim(); });
+    inp.focus();
+    return;
+  }
+  if(S.view==='crew'){ app.innerHTML=crewScreen(); return; }
+  if(S.view==='chat'){
+    app.innerHTML=chatScreen();
+    const inp=document.getElementById('chatIn');
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter') doSend(); });
+    const th=document.getElementById('thread'); th.scrollTop=th.scrollHeight;
+    inp.focus();
+    return;
+  }
+  if(S.view==='checkin'){ app.innerHTML=checkinScreen(); return; }
+  if(S.view==='connect'){ app.innerHTML=connectScreen(); return; }
+  app.innerHTML = homeScreen(!!S.sheet) + (S.sheet?sheetHTML():'');
+}
+
+function toast(msg){
+  const d=document.getElementById('device');
+  d.querySelectorAll('.toast').forEach(t=>t.remove());
+  const t=document.createElement('div');
+  t.className='toast'; t.textContent=msg;
+  d.appendChild(t);
+  setTimeout(()=>t.remove(),2000);
+}
+
+/* ---------- actions ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');
+  if(!b) return;
+  const a=b.dataset.a, v=b.dataset.v;
+
+  switch(a){
+    case 'saveName':  S.name=S.name.trim(); S.view='play'; render(); break;
+    case 'join':      S.sheet='ob1'; render(); break;
+    case 'promise':   S.sheet='ob2'; render(); break;
+    case 'notnow':    S.sheet=null; render(); break;
+    case 'mode':
+      S.mode=v;
+      document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel', o.dataset.v===v));
+      break;
+    case 'joingame':  S.sheet='joined'; S.played=false; S.checkedIn=false; render(); break;
+    case 'donegame':  S.played=true; S.checkedIn=false; S.view='soon'; S.sheet=null; render(); break;
+    case 'done':      S.joined=true; S.sheet=null; S.view='soon'; render(); break;
+    case 'tabplay':   S.view=S.joined?'soon':'play'; S.sheet=null; render(); break;
+    case 'crew':      S.view='crew'; S.sheet=null; render(); break;
+    case 'chat':      S.chatWith=Number(v); S.view='chat'; render(); break;
+    case 'send':      doSend(); break;
+    case 'calendar':  toast('Added to your calendar'); break;
+    case 'imhere':    S.checkedIn=true; S.view='checkin'; render(); break;
+    case 'resume':    S.view='connect'; render(); break;
+    case 'connect':   S.view='connect'; render(); break;
+    case 'home':      S.view='soon'; S.sheet=null; render(); break;
+    case 'conn':{
+      const n=Number(v); S.conn[n]=!S.conn[n];
+      b.classList.toggle('on',S.conn[n]);
+      b.textContent = S.conn[n] ? 'Connected' : 'Connect';
+      break;
+    }
+  }
+});
+
+document.getElementById('restart').addEventListener('click',()=>{
+  Object.assign(S,{view:'name',name:'',checkedIn:false,played:false,joined:false,chats:{},chatWith:null,sheet:null,mode:'shuffle',conn:{1:false,2:false,3:false,4:false}});
+  render();
+});
+
+/* fit the phone to short windows */
+function fit(){const d=document.getElementById('device');d.style.zoom=Math.min(1,(innerHeight-70)/844);}
+addEventListener('resize',fit);fit();
+
+render();
+</script>
+</body>
+</html>
