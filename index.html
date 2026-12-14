@@ -7,19 +7,17 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
-body{background:#15171B;color:#E8EAEE;font:16px/1.4 Inter,-apple-system,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:100vh;padding:24px;-webkit-font-smoothing:antialiased}
+body{background:#15171B;color:#E8EAEE;font:16px/1.4 Inter,-apple-system,system-ui,sans-serif;display:flex;justify-content:center;height:100vh;height:100dvh;overflow:hidden;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 img{display:block}
 
 /* device */
-.device{position:relative;width:390px;height:844px;border-radius:52px;overflow:hidden;background:#1F222B;box-shadow:0 0 0 10px #0d0e10,0 0 0 12px #2b2d33,0 40px 80px rgba(0,0,0,.35);flex:none;color:#fff}
-.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:126px;height:37px;border-radius:19px;background:#000;z-index:60;pointer-events:none}
-.status{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:8px 40px 0 48px;font-weight:600;font-size:16px;z-index:50;pointer-events:none}
-.hint{font-size:13px;color:#8b919e}
+.device{position:relative;width:100%;max-width:430px;height:100vh;height:100dvh;margin:0 auto;overflow:hidden;background:#1F222B;color:#fff}
+.hint{position:fixed;top:6px;right:8px;z-index:100;font-size:12px;color:#8b919e;opacity:.7}
 .hint button{color:#A3F2A8;font-weight:600;margin-left:8px;text-decoration:underline;text-underline-offset:3px}
 
 /* screens */
-.screen{position:absolute;inset:0;padding:60px 24px 34px;display:flex;flex-direction:column;overflow:hidden;background:#1F222B}
+.screen{position:absolute;inset:0;padding:calc(env(safe-area-inset-top,0px) + 24px) 24px calc(env(safe-area-inset-bottom,0px) + 20px);display:flex;flex-direction:column;overflow:hidden;background:#1F222B}
 .screen>*{flex-shrink:0}
 .name-in{margin-top:28px;width:100%;height:60px;border-radius:20px;border:0;padding:0 20px;font:600 22px Inter,system-ui,sans-serif;background:#fff;color:#0E1116;outline:none}
 .name-in::placeholder{color:#9AA1AE}
@@ -96,7 +94,7 @@ h1.greet{font:700 30px/1.1 Inter,system-ui,sans-serif;letter-spacing:-.5px}
 .push{margin-top:auto}
 
 /* tab bar */
-.tabs{position:absolute;left:14px;right:16px;bottom:30px;display:flex;align-items:center;gap:12px;z-index:20}
+.tabs{position:absolute;left:14px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);display:flex;align-items:center;gap:12px;z-index:20}
 .tabbar{flex:1;height:64px;border-radius:32px;background:rgba(43,46,56,.94);display:flex;align-items:center;justify-content:space-between;padding:0 8px;backdrop-filter:blur(10px)}
 .tab{width:68px;height:52px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#D0D4DC;font-size:12px}
 .tab.on{background:#383D49;color:#A3F2A8}
@@ -173,17 +171,6 @@ h1.greet{font:700 30px/1.1 Inter,system-ui,sans-serif;letter-spacing:-.5px}
 <body>
 
 <div class="device" id="device">
-  <div class="island"></div>
-  <div class="status">
-    <span>9:41</span>
-    <svg width="78" height="16" viewBox="0 0 78 16" fill="#fff" aria-hidden="true">
-      <rect x="0" y="10" width="3.5" height="5" rx="1"/><rect x="5" y="7" width="3.5" height="8" rx="1"/>
-      <rect x="10" y="4" width="3.5" height="11" rx="1"/><rect x="15" y="1" width="3.5" height="14" rx="1"/>
-      <rect x="52" y="3" width="21" height="10" rx="3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/>
-      <rect x="54" y="5" width="15" height="6" rx="1.5"/>
-      <rect x="75" y="6.5" width="1.6" height="3" rx=".8" fill-opacity=".45"/>
-    </svg>
-  </div>
   <div id="app" style="position:absolute;inset:0"></div>
 </div>
 
@@ -554,10 +541,6 @@ document.getElementById('restart').addEventListener('click',()=>{
   Object.assign(S,{view:'name',name:'',checkedIn:false,played:false,joined:false,chats:{},chatWith:null,sheet:null,mode:'shuffle',conn:{1:false,2:false,3:false,4:false}});
   render();
 });
-
-/* fit the phone to short windows */
-function fit(){const d=document.getElementById('device');d.style.zoom=Math.min(1,(innerHeight-70)/844);}
-addEventListener('resize',fit);fit();
 
 render();
 </script>
