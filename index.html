@@ -17,7 +17,7 @@ img{display:block}
 .hint button{color:#A3F2A8;font-weight:600;margin-left:8px;text-decoration:underline;text-underline-offset:3px}
 
 /* screens */
-.screen{position:absolute;inset:0;padding:calc(env(safe-area-inset-top,0px) + 24px) 24px calc(env(safe-area-inset-bottom,0px) + 20px);display:flex;flex-direction:column;overflow:hidden;background:#1F222B}
+.screen{position:absolute;inset:0;padding:calc(env(safe-area-inset-top,0px) + 24px) 24px calc(env(safe-area-inset-bottom,0px) + 20px);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:#1F222B}
 .screen>*{flex-shrink:0}
 .name-in{margin-top:28px;width:100%;height:60px;border-radius:20px;border:0;padding:0 20px;font:600 22px Inter,system-ui,sans-serif;background:#fff;color:#0E1116;outline:none}
 .name-in::placeholder{color:#9AA1AE}
@@ -223,6 +223,7 @@ function nameScreen(){
     <h1 class="bigh" style="margin-top:40px">What's your first name?</h1>
     <p class="lead" style="color:#A7ADB9;margin-top:10px;font-size:17px">We'll use it on your team card so people know who's who.</p>
     <input class="name-in" id="nameIn" type="text" placeholder="First name" autocomplete="given-name" maxlength="24" value="${esc(S.name)}">
+    <p style="margin-top:14px;color:#8b919e;font-size:14px;line-height:1.4"><b style="color:#E8EAEE">Interaction is limited</b> in this demo.</p>
     <div class="spacer"></div>
     <button class="btn-mint" data-a="saveName" id="nameBtn" ${S.name.trim()?'':'disabled'}>Continue</button>
   </div>`;
